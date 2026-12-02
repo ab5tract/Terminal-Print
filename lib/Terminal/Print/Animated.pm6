@@ -32,10 +32,10 @@ role Animated[Bool :$auto-clear, Bool :$concurrent] {
 
     method draw-children() {
         if $!concurrent {
-            @.children.map: { start .?do-frame($!cur) }
+            self.visible-children.map: { start .?do-frame($!cur) }
         }
         else {
-            .?do-frame($!cur) for @.children;
+            .?do-frame($!cur) for self.visible-children;
 
             my $p = Promise.new;
             $p.keep;
@@ -49,7 +49,7 @@ role Animated[Bool :$auto-clear, Bool :$concurrent] {
 
     method draw-frame() {
         # Default behavior is simply to compose the children in
-        .composite for @.children;
+        .composite for self.visible-children;
     }
 
     method finish-frame() {

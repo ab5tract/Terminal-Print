@@ -9,6 +9,7 @@ class Terminal::Print::Widget {
 
     has $.parent;    #= Parent widget/grid onto which this widget will be composited
     has @.children;  #= Child widgets that will composite onto this one
+    has Bool:D $.hidden is rw = False; #= widget tree won't be drawn and won't take part in layouting if true
 
     has $.grid = Terminal::Print::Grid.new($!w, $!h);  #= Widget's backing grid
 
@@ -26,6 +27,11 @@ class Terminal::Print::Widget {
     #| Make sure parent widget knows about this child
     submethod TWEAK() {
         $!parent.add-child(self) if $!parent ~~ Terminal::Print::Widget;
+    }
+
+    #| Return a Seq of non-hidden children
+    method visible-children() {
+        @.children.grep: !*.hidden
     }
 
     #| Move upper left corner to (x, y) on the parent widget/grid
